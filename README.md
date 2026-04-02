@@ -1,34 +1,32 @@
 # UIVix MCP Server
 
-MCP (Model Context Protocol) server providing documentation for the [UIVix](https://uivix-docs.vercel.app/) UI component library.
+MCP (Model Context Protocol) server providing live documentation for the [UIVix](https://uivix-docs.vercel.app/) UI component library.
 
-Gives AI assistants (Claude, Cursor, etc.) access to full UIVix component documentation, props, and code examples.
+Gives AI assistants (Claude, Cursor, etc.) access to full UIVix component documentation, props, and code examples. **Auto-updates** from the docs site — new components are discovered automatically.
+
+Built with Go for fast startup and single-binary distribution.
 
 ## Available Tools
 
 | Tool | Description |
 |------|-------------|
-| `list_components` | List all 37 UIVix components, optionally filtered by category |
+| `list_components` | List all UIVix components, optionally filtered by category |
 | `get_component` | Get detailed docs for a specific component (props, examples) |
 | `search_components` | Search components by keyword |
 | `get_installation` | Get UIVix installation and setup instructions |
+| `refresh_docs` | Force refresh the documentation cache |
 
 ## Installation
 
-### 1. Clone the repository
+### 1. Clone and build
 
 ```bash
 git clone https://github.com/igorao79/uivixmcp.git
 cd uivixmcp
+go build -o uivix-mcp.exe .
 ```
 
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure in your AI tool
+### 2. Configure in your AI tool
 
 #### Claude Desktop
 
@@ -41,8 +39,8 @@ Add to your `claude_desktop_config.json`:
 {
   "mcpServers": {
     "uivix-docs": {
-      "command": "node",
-      "args": ["C:/path/to/uivixmcp/index.js"]
+      "command": "C:/path/to/uivixmcp/uivix-mcp.exe",
+      "args": []
     }
   }
 }
@@ -56,8 +54,8 @@ Add to your project's `.claude/settings.json` or global settings:
 {
   "mcpServers": {
     "uivix-docs": {
-      "command": "node",
-      "args": ["C:/path/to/uivixmcp/index.js"]
+      "command": "C:/path/to/uivixmcp/uivix-mcp.exe",
+      "args": []
     }
   }
 }
@@ -71,22 +69,18 @@ Add to `.cursor/mcp.json` in your project:
 {
   "mcpServers": {
     "uivix-docs": {
-      "command": "node",
-      "args": ["C:/path/to/uivixmcp/index.js"]
+      "command": "C:/path/to/uivixmcp/uivix-mcp.exe",
+      "args": []
     }
   }
 }
 ```
 
-> Replace `C:/path/to/uivixmcp/index.js` with the actual absolute path to `index.js`.
+> Replace the path with the actual absolute path to the built binary.
 
-### 4. Test locally
+## How It Works
 
-```bash
-npm start
-```
-
-The server communicates via stdio — it will wait for MCP protocol messages.
+The server scrapes [uivix-docs.vercel.app](https://uivix-docs.vercel.app/) at startup and caches documentation for 1 hour. When new components are added to the docs site, the server discovers them automatically via sidebar parsing.
 
 ## Component Categories
 
